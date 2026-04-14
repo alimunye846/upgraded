@@ -1,0 +1,5 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+const schema = z.object({ title: z.string().min(2), description: z.string().nullable().optional(), published: z.boolean() });
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) { const { id } = await params; const supabase = await createClient(); if (!supabase) return NextResponse.json({ error: "Supabase is not configured." }, { status: 500 }); const { data: { user } } = await supabase.auth.getUser(); if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); const parsed = schema.safeParse(await request.json()); if (!parsed.success) return NextResponse.json({ error: "Invalid update data" }, { status: 400 }); const { data, error } = await supabase.from("videos").update({ title: parsed.data.title, description: parsed.data.description ?? null, published: parsed.data.published }).eq("id", id).eq("creator_id", user.id).select("*").single(); if (error) return NextResponse.json({ error: error.message }, { status: 400 }); return NextResponse.json({ video: data }); }

@@ -1,0 +1,5 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+const schema = z.object({ application_id: z.string().uuid(), document_label: z.string().min(1), storage_path: z.string().min(1), mime_type: z.string().min(1), file_size: z.number().int().nonnegative() });
+export async function POST(request: Request) { const supabase = await createClient(); if (!supabase) return NextResponse.json({ error: "Supabase is not configured." }, { status: 500 }); const { data: { user } } = await supabase.auth.getUser(); if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); const parsed = schema.safeParse(await request.json()); if (!parsed.success) return NextResponse.json({ error: "Invalid document data" }, { status: 400 }); const { data, error } = await supabase.from("creator_documents").insert(parsed.data).select("*").single(); if (error) return NextResponse.json({ error: error.message }, { status: 400 }); return NextResponse.json({ document: data }); }

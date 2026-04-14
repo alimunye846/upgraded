@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { LoginForm } from "@/components/auth-forms";
+import { hasSupabaseEnv } from "@/lib/config";
+export default function LoginPage() { return <main className="section"><div className="container split"><section className="panel"><span className="kicker">Authentication</span><h1 className="top-gap">Sign in to your account</h1><p className="copy">Access viewer features, creator onboarding, studio tools, and your dashboard.</p>{!hasSupabaseEnv ? <div className="note">Demo mode is running. Add Supabase environment variables to enable live auth.</div> : null}<div className="row"><Link href="/viewer-signup" className="button-secondary">Create viewer account</Link><Link href="/creator/apply" className="button-secondary">Apply as creator</Link></div></section><section className="panel"><h2>Login form</h2><LoginForm /></section></div></main>; }

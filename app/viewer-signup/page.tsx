@@ -1,0 +1,2 @@
+import { ViewerSignupForm } from "@/components/auth-forms";
+export default function ViewerSignupPage() { return <main className="section"><div className="container panel"><span className="kicker">Viewer sign up</span><h1 className="top-gap">Create a standard viewer account</h1><p className="copy">Viewer accounts can browse and watch content but cannot upload or edit.</p><ViewerSignupForm /></div></main>; }
